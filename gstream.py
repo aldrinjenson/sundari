@@ -1,42 +1,35 @@
-#!/usr/bin/env python
-import json
-
-# # Open the JSON file
-# with open("creds.json", "r") as f:
-#     # Load the JSON data into a Python dictionary
-#     credentials = json.load(f)
-
-"""Google Cloud Speech API sample application using the streaming API.
-
-NOTE: This module requires the dependencies `pyaudio`.
-To install using pip:
-
-    pip install pyaudio
-
-Example usage:
-    python THIS_FILENAME.py
-"""
-
-# [START speech_transcribe_infinite_streaming]
 import os
 import re
 import sys
 import time
 
 from google.cloud import speech
+from google.cloud.translate_v2 import Client
 import pyaudio
 from six.moves import queue
 
-# Audio recording parameters
+from src.llm import get_llm_response
+
+from src.tts import synthesize_speech
+from utils.logger import log_to_file
+
+import subprocess
+
 STREAMING_LIMIT = (
     20000  # 20 seconds (originally 4 mins but shortened for testing purposes)
 )
 SAMPLE_RATE = 16000
 CHUNK_SIZE = int(SAMPLE_RATE / 10)  # 100ms
 
-# Environment Variable set for Google Credentials. Put the json service account
-# key in the root directory
 os.environ["GOOGLE_APPLICATION_CREDENTIALS"] = "creds.json"
+
+
+translate_client = Client(
+    target_language="en",
+    _http=None,
+    client_info=None,
+    client_options=None,
+)
 
 
 def get_current_time():
@@ -159,7 +152,11 @@ class ResumableMicrophoneStream:
             yield b"".join(data)
 
 
+is_processing = False
+
+
 def listen_print_loop(responses, stream):
+    global is_processing
     """Iterates through server responses and prints them.
 
     The responses passed is a generator that will block until a response
@@ -207,16 +204,43 @@ def listen_print_loop(responses, stream):
             - stream.bridging_offset
             + (STREAMING_LIMIT * stream.restart_counter)
         )
-        # Display interim results, but with a carriage return at the end of the
-        # line, so subsequent lines will overwrite them.
 
         if result.is_final:
+            is_processing = True
 
             sys.stdout.write("FINAL RESULT @ ")
             sys.stdout.write(str(corrected_time / 1000) + ": " + transcript + "\n")
+            print(transcript)
+            log_to_file(f"Human: {transcript}\n")
+
+            translated = translate_client.translate(
+                values=transcript, target_language="en-US", source_language="ml-IN"
+            )
+            translated_text = translated["translatedText"]
+            # print(translated_text)
+            llm_response = get_llm_response(translated_text)
+            # print(llm_response)
+            translated = translate_client.translate(
+                values=llm_response, target_language="ml-IN", source_language="en-US"
+            )
+            translated_llm_response = translated["translatedText"]
+            print(translated_llm_response)
+
+            temp_output_file_name = synthesize_speech(translated_llm_response)
+            subprocess.run(
+                ["afplay", temp_output_file_name],
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+            )
+
+            print("speech generated")
+            log_to_file(f"AI: {translated_llm_response}")
+            is_processing = False
 
             stream.is_final_end_time = stream.result_end_time
             stream.last_transcript_was_final = True
+            stream.audio_input = []
+            # break
 
             # Exit recognition if any of the transcribed phrases could be
             # one of our keywords.
@@ -233,6 +257,7 @@ def listen_print_loop(responses, stream):
 
 
 def main():
+    global is_processing
     """start bidirectional streaming from microphone input to speech API"""
 
     client = speech.SpeechClient()
@@ -240,7 +265,8 @@ def main():
         encoding=speech.RecognitionConfig.AudioEncoding.LINEAR16,
         sample_rate_hertz=SAMPLE_RATE,
         language_code="ml-IN",
-        max_alternatives=1,
+        # language_codes=["en-US", "ml-IN"],
+        max_alternatives=2,
     )
 
     streaming_config = speech.StreamingRecognitionConfig(
@@ -249,13 +275,13 @@ def main():
 
     mic_manager = ResumableMicrophoneStream(SAMPLE_RATE, CHUNK_SIZE)
     print(mic_manager.chunk_size)
-    sys.stdout.write('\nListening, say "Quit" or "Exit" to stop.\n\n')
-    sys.stdout.write("End (ms)       Transcript Results/Status\n")
+    # sys.stdout.write('\nListening, say "Quit" or "Exit" to stop.\n\n')
+    # sys.stdout.write("End (ms)       Transcript Results/Status\n")
     sys.stdout.write("=====================================================\n")
 
     with mic_manager as stream:
 
-        while not stream.closed:
+        while not stream.closed and not is_processing:
             sys.stdout.write(
                 "\n" + str(STREAMING_LIMIT * stream.restart_counter) + ": NEW REQUEST\n"
             )

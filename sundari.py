@@ -12,6 +12,7 @@ from src.llm import get_llm_response
 
 from src.tts import synthesize_speech
 from utils.logger import log_to_file
+from utils.misc import clean_text
 
 import subprocess
 
@@ -157,22 +158,10 @@ is_processing = False
 
 def listen_print_loop(responses, stream):
     global is_processing
-    """Iterates through server responses and prints them.
-
-    The responses passed is a generator that will block until a response
-    is provided by the server.
-
-    Each response may contain multiple results, and each result may contain
-    multiple alternatives; Here we print only the transcription for the top
-    alternative of the top result.
-
-    In this case, responses are provided for interim results as well. If the
-    response is an interim one, print a line feed at the end of it, to allow
-    the next result to overwrite it, until the response is a final one. For the
-    final one, print a newline to preserve the finalized transcription.
-    """
 
     for response in responses:
+        if is_processing:
+            continue
 
         if get_current_time() - stream.start_time > STREAMING_LIMIT:
             stream.start_time = get_current_time()
@@ -211,7 +200,7 @@ def listen_print_loop(responses, stream):
             sys.stdout.write("FINAL RESULT @ ")
             sys.stdout.write(str(corrected_time / 1000) + ": " + transcript + "\n")
             print(transcript)
-            log_to_file(f"Human: {transcript}\n")
+            log_to_file(f"Human: {transcript}")
 
             translated = translate_client.translate(
                 values=transcript, target_language="en-US", source_language="ml-IN"
@@ -224,7 +213,9 @@ def listen_print_loop(responses, stream):
                 values=llm_response, target_language="ml-IN", source_language="en-US"
             )
             translated_llm_response = translated["translatedText"]
+            translated_llm_response = clean_text(translated_llm_response)
             print(translated_llm_response)
+            log_to_file(f"AI: {translated_llm_response}\n")
 
             temp_output_file_name = synthesize_speech(translated_llm_response)
             subprocess.run(
@@ -232,28 +223,20 @@ def listen_print_loop(responses, stream):
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
             )
-
             print("speech generated")
-            log_to_file(f"AI: {translated_llm_response}")
-            is_processing = False
 
-            stream.is_final_end_time = stream.result_end_time
+            stream.is_final_end_time = get_current_time()
+            # stream.is_final_end_time = stream.result_end_time
             stream.last_transcript_was_final = True
-            stream.audio_input = []
-            # break
+            stream.start_time = get_current_time()
+            is_processing = False
+            responses = []
+            break
+    else:
+        sys.stdout.write("INTERIM RESULT @ ")
+        sys.stdout.write(str(corrected_time / 1000) + ": " + transcript + "\r")
 
-            # Exit recognition if any of the transcribed phrases could be
-            # one of our keywords.
-            if re.search(r"\b(exit|quit)\b", transcript, re.I):
-                sys.stdout.write("Exiting...\n")
-                stream.closed = True
-                break
-
-        else:
-            sys.stdout.write("INTERIM RESULT @ ")
-            sys.stdout.write(str(corrected_time / 1000) + ": " + transcript + "\r")
-
-            stream.last_transcript_was_final = False
+        stream.last_transcript_was_final = False
 
 
 def main():
@@ -273,43 +256,49 @@ def main():
         config=config, interim_results=True
     )
 
-    mic_manager = ResumableMicrophoneStream(SAMPLE_RATE, CHUNK_SIZE)
-    print(mic_manager.chunk_size)
-    # sys.stdout.write('\nListening, say "Quit" or "Exit" to stop.\n\n')
-    # sys.stdout.write("End (ms)       Transcript Results/Status\n")
-    sys.stdout.write("=====================================================\n")
+    while True:
+        mic_manager = ResumableMicrophoneStream(SAMPLE_RATE, CHUNK_SIZE)
+        print(mic_manager.chunk_size)
+        # sys.stdout.write('\nListening, say "Quit" or "Exit" to stop.\n\n')
+        # sys.stdout.write("End (ms)       Transcript Results/Status\n")
+        sys.stdout.write("=====================================================\n")
 
-    with mic_manager as stream:
+        with mic_manager as stream:
+            while not stream.closed:
+                sys.stdout.write(
+                    "\n"
+                    + str(STREAMING_LIMIT * stream.restart_counter)
+                    + ": NEW REQUEST\n"
+                )
 
-        while not stream.closed and not is_processing:
-            sys.stdout.write(
-                "\n" + str(STREAMING_LIMIT * stream.restart_counter) + ": NEW REQUEST\n"
-            )
+                stream.audio_input = []
+                audio_generator = stream.generator()
 
-            stream.audio_input = []
-            audio_generator = stream.generator()
+                requests = (
+                    speech.StreamingRecognizeRequest(audio_content=content)
+                    for content in audio_generator
+                )
 
-            requests = (
-                speech.StreamingRecognizeRequest(audio_content=content)
-                for content in audio_generator
-            )
+                responses = client.streaming_recognize(streaming_config, requests)
 
-            responses = client.streaming_recognize(streaming_config, requests)
+                # Now, put the transcription responses to use.
+                listen_print_loop(responses, stream)
 
-            # Now, put the transcription responses to use.
-            listen_print_loop(responses, stream)
+                # if stream.result_end_time > 0:
+                #     stream.final_request_end_time = stream.is_final_end_time
+                # stream.result_end_time = 0
+                # stream.last_audio_input = []
+                # stream.last_audio_input = stream.audio_input
+                # stream.audio_input = []
+                # stream.restart_counter = stream.restart_counter + 1
 
-            if stream.result_end_time > 0:
-                stream.final_request_end_time = stream.is_final_end_time
-            stream.result_end_time = 0
-            stream.last_audio_input = []
-            stream.last_audio_input = stream.audio_input
-            stream.audio_input = []
-            stream.restart_counter = stream.restart_counter + 1
+                # if not stream.last_transcript_was_final:
+                #     sys.stdout.write("\n")
+                # stream.new_stream = True
+                stream.closed = True
 
-            if not stream.last_transcript_was_final:
-                sys.stdout.write("\n")
-            stream.new_stream = True
+                # print("stream closed = ", stream.closed)
+                # stream.generator().close()
 
 
 if __name__ == "__main__":

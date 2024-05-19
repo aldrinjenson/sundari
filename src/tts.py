@@ -11,8 +11,9 @@ def synthesize_speech(txt):
     inp = texttospeech_v1beta1.SynthesisInput()
     inp.text = txt
 
-    voice = texttospeech_v1beta1.VoiceSelectionParams()
-    voice.language_code = "ml-IN"
+    voice = texttospeech_v1beta1.VoiceSelectionParams(
+        name="en-GB-Wavenet-A", language_code="en-US"
+    )
 
     audio_config = texttospeech_v1beta1.AudioConfig()
     audio_config.audio_encoding = "ALAW"
@@ -23,7 +24,6 @@ def synthesize_speech(txt):
         audio_config=audio_config,
     )
 
-    # Make the request
     response = client.synthesize_speech(request=request)
 
     audio_content = response.audio_content

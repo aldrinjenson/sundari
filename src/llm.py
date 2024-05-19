@@ -9,15 +9,20 @@ client = Groq(
 print("loaded.")
 
 
-def get_llm_response(msg):
+def get_llm_response(message_history):
+    user_name = "John"
+    bot_name = "Joi"
+
+    messages = [
+        {
+            "role": "user",
+            "content": f"You are {bot_name}, a virtual girlfriend of {user_name}. You bot are a cute couple. Respond to {user_name}'s following messages in short flirty replies. The following is the conversation history: ",
+        }
+    ]
+    messages.extend(message_history)
+
     chat_completion = client.chat.completions.create(
-        messages=[
-            {
-                "role": "user",
-                "content": "You are Sundari. A virtual girlfriend of Chetta. Respond to Chettan's following message in very short response: "
-                + msg,
-            }
-        ],
+        messages=messages,
         model="llama3-8b-8192",
     )
 

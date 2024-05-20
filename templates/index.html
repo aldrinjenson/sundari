@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Live Video Stream</title>
+    <!-- Bootstrap CSS -->
+    <link
+      href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <style>
+      #video-container {
+        margin-top: 20px;
+      }
+
+      #description {
+        margin-top: 20px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container pt-5">
+      <!-- <h1 class="mt-5">See thruuu</h1> -->
+      <div id="video-container" class="text-center ml-auto">
+        <video id="video" class="" autoplay></video>
+      </div>
+      <br />
+      <div
+        class="btn-group mt-8"
+        style="margin-top: 8rem"
+        role="group"
+        aria-label="Stream Controls"
+      >
+        <button id="start" class="btn btn-primary">Start Streaming</button>
+        <button id="stop" class="btn btn-danger">Stop Streaming</button>
+      </div>
+      <div id="description" class="mt-3"></div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.4/dist/umd/popper.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+    <script>
+      const video = document.getElementById("video");
+      const startButton = document.getElementById("start");
+      const stopButton = document.getElementById("stop");
+      const descriptionDiv = document.getElementById("description");
+      let streaming = false;
+      let streamInterval;
+
+      navigator.mediaDevices
+        .getUserMedia({ video: true })
+        .then((stream) => {
+          video.srcObject = stream;
+        })
+        .catch((err) => {
+          console.error("Error accessing webcam:", err);
+        });
+
+      startButton.addEventListener("click", () => {
+        streaming = true;
+        streamVideo();
+        streamInterval = setInterval(streamVideo, 1000); // Send frame every 2 seconds
+      });
+
+      stopButton.addEventListener("click", () => {
+        streaming = false;
+        clearInterval(streamInterval);
+      });
+
+      let alreadySending = false;
+      function streamVideo() {
+        if (!streaming || alreadySending) return;
+        alreadySending = true;
+
+        const canvas = document.createElement("canvas");
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        const context = canvas.getContext("2d");
+        context.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+        console.log("took photo");
+
+        canvas.toBlob((blob) => {
+          const formData = new FormData();
+          formData.append("video", blob, "frame.jpg");
+
+          fetch("/video_feed", {
+            method: "POST",
+            body: formData,
+          })
+            // .then((response) => response.json())
+            .then((data) => {
+              // console.log(data);
+              console.log("parsed description");
+            })
+            .catch((error) => {
+              console.error("Error:", error);
+            })
+            .finally(() => {
+              alreadySending = false;
+            });
+        }, "image/jpeg");
+      }
+    </script>
+  </body>
+</html>

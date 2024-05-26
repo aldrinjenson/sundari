@@ -1,11 +1,13 @@
 import os
 from google.cloud import texttospeech_v1beta1
+from RealtimeTTS import TextToAudioStream, SystemEngine
 
 
 os.environ["GOOGLE_APPLICATION_CREDENTIALS"] = "creds.json"
 
 
-def synthesize_speech(txt):
+def google_tts(txt):
+
     client = texttospeech_v1beta1.TextToSpeechClient()
 
     inp = texttospeech_v1beta1.SynthesisInput()
@@ -33,3 +35,14 @@ def synthesize_speech(txt):
         out.write(audio_content)
 
     return temp_output_file_name
+
+
+def synthesize_speech(txt):
+    # engine = SystemEngine()  # replace with your TTS engine
+    # stream = TextToAudioStream(engine)
+    # stream.feed(txt)
+    # stream.play_async()
+    return google_tts(txt)
+
+
+synthesize_speech("hi there what's up?")

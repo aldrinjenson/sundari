@@ -4,4 +4,6 @@ creds.json
 */__pycache__
 output.wav
 images/*
+images
 descriptions.json
+output.wav

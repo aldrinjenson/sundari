@@ -1,6 +1,5 @@
-
 elevenlabs
 google-cloud-aiplatform
 opencv-python
 Flask
-
+RealtimeTTS

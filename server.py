@@ -1,17 +1,10 @@
 from flask import Flask, render_template, request, jsonify
-from src.vision import configure_gemini_api, create_model, describe_image
+from src.vision import  describe_image
 import os
 import json
 from datetime import datetime
 
 app = Flask(__name__)
-
-# Configure Gemini API
-configure_gemini_api()
-
-# Create the Gemini model
-model = create_model()
-
 
 @app.route("/")
 def index():
@@ -35,7 +28,7 @@ def video_feed():
 
     video_file.save(image_path)
 
-    description = describe_image(model, image_path, mime_type="image/jpeg")
+    description = describe_image( image_path=image_path, mime_type="image/jpeg")
 
     file_path = "descriptions.json"
     with open(file_path, "r") as file:

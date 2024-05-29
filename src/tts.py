@@ -1,6 +1,6 @@
 import os
 from google.cloud import texttospeech_v1beta1
-from RealtimeTTS import TextToAudioStream, SystemEngine
+# from RealtimeTTS import TextToAudioStream, SystemEngine
 
 
 os.environ["GOOGLE_APPLICATION_CREDENTIALS"] = "creds.json"

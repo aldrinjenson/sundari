@@ -3,3 +3,10 @@ google-cloud-aiplatform
 opencv-python
 Flask
 RealtimeTTS
+
+pygetwindow
+Pillow
+imagehash
+
+openai
+google-generativeai

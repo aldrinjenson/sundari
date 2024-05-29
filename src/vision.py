@@ -6,6 +6,7 @@ import google.generativeai as genai
 def configure_gemini_api():
     genai.configure(api_key=os.environ["GEMINI_API_KEY"])
 
+configure_gemini_api()
 
 def upload_to_gemini(path, mime_type=None):
     """Uploads the given file to Gemini."""
@@ -34,7 +35,7 @@ def create_model():
     return model
 
 
-def describe_image(model, image_path, mime_type="image/jpeg"):
+def describe_image( image_path, model=create_model(), mime_type="image/jpeg"):
     """Uploads an image and gets a description using Gemini API."""
     image_file = upload_to_gemini(image_path, mime_type)
 
@@ -48,13 +49,13 @@ def describe_image(model, image_path, mime_type="image/jpeg"):
             {
                 "role": "user",
                 "parts": [
-                    "You are Aldrin's friend who describes the camera input. the boy in pictures will mostly be me - Aldrin",
+                    "You are an agent that is very good at describing screenshots which often contain symbols or math questions.",
                     (
                         "These are past descriptions: " + json.dumps(past_descriptions)
                         if len(past_descriptions)
                         else "No past descriptions"
                     ),
-                    "Describe this new image about the main parts in short words ",
+                    "Describe this new screenshot in detail and compare with past image descriptions when applicable. Note: only describe the image. Don't make any interpretations. When you have any sides which are marked, please describe them as well. When describing trigonometric or triangle problems having variables, describe such that it is clear which side is adjacent. eg: side PQ of 4 unit length and PQ is adjacent to angle X ",
                     image_file,
                 ],
             },

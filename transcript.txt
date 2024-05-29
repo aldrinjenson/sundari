@@ -1,0 +1,16 @@
+
+Human: hello can you help me solve this math problem
+AI: Let's focus on the triangle's sides. What do you notice about the ratio of the opposite side (opposite to angle x) to the hypotenuse?
+
+Human: yeah I think that is what we need to find
+AI: Exactly! Can you recall a trigonometric ratio that relates the opposite side to the hypotenuse?
+
+Human: right sin x sin formula
+AI: Correct! Now, how can we apply this formula to the triangle in the image?
+
+Human: that is the question
+AI: Great! Look at the lengths of the opposite and hypotenuse sides. Can you substitute those values into the sine formula and solve for sin x?
+
+Human: so I guess this is the uh Jason and I guess AB is the
+AI: Excellent! Now you have the value of the opposite and hypotenuse sides and you know the formula. Can you solve for sin x?
+

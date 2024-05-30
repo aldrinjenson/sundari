@@ -1,18 +1,16 @@
 import os
 import sys
-from time import  sleep
+from time import sleep
 
 from google.cloud import speech
 from google.cloud.translate_v2 import Client
 
 from src.asr import ResumableMicrophoneStream, get_current_time
 from src.communication import handle_communication
-from src.record.screen_record import  capture_screenshots_periodically
+from src.record.screen_record import capture_screenshots_periodically
 from utils.thread import run_in_thread
 
-STREAMING_LIMIT = (
-    20000  # 20 seconds (originally 4 mins but shortened for testing purposes)
-)
+STREAMING_LIMIT = 20000
 SAMPLE_RATE = 16000
 CHUNK_SIZE = int(SAMPLE_RATE / 10)  # 100ms
 

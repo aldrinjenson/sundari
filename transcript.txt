@@ -1,16 +1,45 @@
 
-Human: hello can you help me solve this math problem
-AI: Let's focus on the triangle's sides. What do you notice about the ratio of the opposite side (opposite to angle x) to the hypotenuse?
+Human: hello Sarah can you help me solve this math problem don't tell the answer right away but instead generally guide me to solve this myself
+AI: What do you know about the sine of an angle in a right triangle? 
 
-Human: yeah I think that is what we need to find
-AI: Exactly! Can you recall a trigonometric ratio that relates the opposite side to the hypotenuse?
 
-Human: right sin x sin formula
-AI: Correct! Now, how can we apply this formula to the triangle in the image?
+Human: it has to do with the ratio of certain sites
+AI: Yes, that is correct.  Which sides are involved in the ratio for sine? 
 
-Human: that is the question
-AI: Great! Look at the lengths of the opposite and hypotenuse sides. Can you substitute those values into the sine formula and solve for sin x?
 
-Human: so I guess this is the uh Jason and I guess AB is the
-AI: Excellent! Now you have the value of the opposite and hypotenuse sides and you know the formula. Can you solve for sin x?
+Human: I certainly adjacent and the opposite
+AI: You are very close!  Think again,  what are the names of the sides in relation to the angle we are looking at? 
+
+
+Human: this is the opposite by hypotenuse
+AI: That's right! So now can you tell me what sin(x) equals in this triangle? 
+
+
+Human: it has to do with this side and side AB somehow
+AI: You're on the right track!  What are the names of those sides again, in relation to angle x? 
+
+
+
+
+Human: uh
+AI: Think of it this way:  Side BC is directly across from angle x, so it's the... 
+
+And side AB is the longest side of the triangle so it's the... 
+
+
+
+
+Human: so this is the opposite and ab would be hypotenuse
+AI: Correct! So what is the ratio for sin(x)? 
+
+
+Human: that would be uh BC by a which is equal to 3 by 5
+AI: That's it! You got it! 
+
+
+Human: hey thanks
+AI: You're welcome! Keep up the good work.  
+
+
+
 

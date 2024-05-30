@@ -1,5 +1,3 @@
-import os
-
 
 def clear_log_file(log_file="transcript.txt"):
     with open(log_file, "w", encoding="utf-8") as f:

@@ -41,7 +41,7 @@ def take_screenshot():
     if prev_image:
         diff = average_hash(screenshot) - average_hash(prev_image)
         print("diff = ", diff)
-        cutoff = 1
+        cutoff = 0.5
         if diff < cutoff:
             print("images are similar")
             return None

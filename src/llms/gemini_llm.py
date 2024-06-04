@@ -16,7 +16,7 @@ def get_gemini_response(messages=[]):
             del message["content"]
         if message["role"] == "assistant":
             message["role"] = "model"
-    print(messages)
+    # print(messages)
     
 
     resp = model.generate_content(messages, stream=False)

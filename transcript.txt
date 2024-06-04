@@ -1,45 +1,14 @@
+AI: Subject: Order Request
 
-Human: hello Sarah can you help me solve this math problem don't tell the answer right away but instead generally guide me to solve this myself
-AI: What do you know about the sine of an angle in a right triangle? 
+Dear John,
 
+Please confirm the following order:
 
-Human: it has to do with the ratio of certain sites
-AI: Yes, that is correct.  Which sides are involved in the ratio for sine? 
+* 600 GPUs
+* 500 AMD processors
+* 200 Intel CPUs
 
-
-Human: I certainly adjacent and the opposite
-AI: You are very close!  Think again,  what are the names of the sides in relation to the angle we are looking at? 
-
-
-Human: this is the opposite by hypotenuse
-AI: That's right! So now can you tell me what sin(x) equals in this triangle? 
-
-
-Human: it has to do with this side and side AB somehow
-AI: You're on the right track!  What are the names of those sides again, in relation to angle x? 
-
-
-
-
-Human: uh
-AI: Think of it this way:  Side BC is directly across from angle x, so it's the... 
-
-And side AB is the longest side of the triangle so it's the... 
-
-
-
-
-Human: so this is the opposite and ab would be hypotenuse
-AI: Correct! So what is the ratio for sin(x)? 
-
-
-Human: that would be uh BC by a which is equal to 3 by 5
-AI: That's it! You got it! 
-
-
-Human: hey thanks
-AI: You're welcome! Keep up the good work.  
-
-
+Thanks,
+Finn Finngreat 
 
 

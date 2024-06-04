@@ -24,8 +24,14 @@ translate_client = Client(
     client_options=None,
 )
 
+def print_and_update_transcript(transcript, prev_length):
+    sys.stdout.write("\r" + " " * prev_length + "\r")  # Clear the previous line
+    sys.stdout.write(transcript)
+    sys.stdout.flush()
+    return len(transcript) 
 
 def listen_print_loop(responses, stream):
+    prev_length = 0
     for response in responses:
         if get_current_time() - stream.start_time > STREAMING_LIMIT:
             stream.start_time = get_current_time()
@@ -40,6 +46,9 @@ def listen_print_loop(responses, stream):
             continue
 
         transcript = result.alternatives[0].transcript
+        print_and_update_transcript(transcript, prev_length)
+        # sys.stdout.write("\r" + transcript + " " * (80 - len(transcript)))
+        # sys.stdout.flush()
 
         result_seconds = 0
         result_micros = 0
@@ -59,8 +68,8 @@ def listen_print_loop(responses, stream):
         )
 
         if result.is_final:
-            sys.stdout.write("FINAL RESULT @ ")
-            sys.stdout.write(str(corrected_time / 1000) + ": " + transcript + "\n")
+            # sys.stdout.write("FINAL RESULT @ ")
+            # sys.stdout.write(str(corrected_time / 1000) + ": " + transcript + "\n")
 
             handle_communication(transcript=transcript)
 
@@ -102,7 +111,7 @@ def main():
                 sys.stdout.write(
                     "\n"
                     + str(STREAMING_LIMIT * stream.restart_counter)
-                    + ": NEW REQUEST\n"
+                    # + ": NEW REQUEST\n"
                 )
 
                 stream.audio_input = []
@@ -122,7 +131,7 @@ def main():
 
 if __name__ == "__main__":
     run_in_thread(main, start_message="Starting main thread")
-    run_in_thread(capture_screenshots_periodically,2, start_message="Starting screenshot thread")
+    # run_in_thread(capture_screenshots_periodically,2, start_message="Starting screenshot thread")
     while True:
-        print("running")
+        # print("running")
         sleep(5)

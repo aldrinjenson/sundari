@@ -5,8 +5,8 @@ def clear_log_file(log_file="transcript.txt"):
 
 
 
-def log_to_file(message, log_file="transcript.txt"):
-    with open(log_file, "a", encoding="utf-8") as f:
+def log_to_file(message, log_file="transcript.txt", overwrite=False):
+    with open(log_file, "w" if overwrite else 'a' , encoding="utf-8") as f:
         f.write(message + "\n")
 
 

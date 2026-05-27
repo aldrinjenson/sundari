@@ -1,10 +1,17 @@
+# Secrets / credentials
 .env
 .venv
 creds.json
-*/__pycache__
+
+# Python
+__pycache__/
+*.pyc
+
+# Generated / runtime artifacts
 output.wav
-images/*
-images
+transcript.txt
+screenshot_descriptions.json
 descriptions.json
-output.wav
+images/
+images
 screenshots

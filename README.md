@@ -5,6 +5,18 @@
 > Launched **May 12, 2024** as (what I believe was) the world's first Malayalam-speaking AI voice agent. It started life as a playful "AI girlfriend" demo and turned into my most-engaged tweet ever:
 > https://x.com/aldrinjenson/status/1789761343202967666
 
+## Demos
+
+<a href="https://x.com/aldrinjenson/status/1789761343202967666"><img src="docs/launch-demo-poster.jpg" alt="Sundari launch demo: click to watch on X" width="600"></a>
+
+▶ **[Launch demo (50s, May 12 2024)](https://x.com/aldrinjenson/status/1789761343202967666)**: a spoken conversation in Malayalam. Turn the sound on.
+
+[![Sundari as a maths tutor: it watches the screen and talks through a trigonometry problem instead of giving the answer](docs/screen-tutor.gif)](https://x.com/aldrinjenson/status/1795982887772139714)
+
+▶ **[Screen-aware tutor (2m, May 30 2024)](https://x.com/aldrinjenson/status/1795982887772139714)**: my take on Sal Khan's GPT-4o tutoring demo, built on this repo's screen-capture loop and without GPT-4o. It looks at the problem on screen and nudges you toward the answer.
+
+▶ **[GPT-4o vision demo, replicated (1m36s, May 19 2024)](https://x.com/aldrinjenson/status/1792329689748648167)**: the same idea with a live webcam. An image-captioning model keeps describing what the camera sees, and those descriptions are passed to the LLM as running state, so it can answer questions about the scene.
+
 ## The story
 
 I wanted to see how far you could push a fully conversational AI agent that runs on your own machine and actually *understands its context* — not just what you say, but what you're looking at. Malayalam (my mother tongue) felt like the right way to make it personal, and at the time I couldn't find anything else doing live Malayalam voice conversation. So I built Sundari over a weekend, posted a demo, and it took off.
